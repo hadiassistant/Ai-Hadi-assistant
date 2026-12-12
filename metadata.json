@@ -1,0 +1,10 @@
+{
+  "name": "Hadi Assistant",
+  "description": "দ্রুতগতির বাংলা ও ইংরেজি মোবাইল-ফার্স্ট অল-ইন-ওয়ান পার্সোনাল অ্যাসিস্ট্যান্ট, হিসাব, ফারায়েজ, কোরআন লাইব্রেরি, ভল্ট ও স্মার্ট টুলস।",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
