@@ -1,0 +1,436 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-editorial: 'Playfair Display', 'Hind Siliguri', Georgia, serif;
+    --font-modern: 'Outfit', 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --app-font-family: var(--font-sans);
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-arabic: 'Amiri', 'Scheherazade New', serif;
+    --app-bg: #07111a;
+    --app-card: #0c1a26;
+    --app-card-alt: #112231;
+    --app-text: #f1f5f9;
+    --app-muted: #94a3b8;
+    --app-border: rgba(255, 255, 255, 0.1);
+    --app-primary: #f59e0b;
+    --app-hijri: #34d399;
+    --app-bangla: #fbbf24;
+    --app-active-cat: #10b981;
+    --app-header-bg: rgba(7, 17, 26, 0.92);
+    --app-dock-bg: rgba(7, 17, 26, 0.95);
+    --app-dock-active: #10b981;
+    --app-glow-intensity: 0.65;
+  }
+
+  html {
+    font-family: var(--app-font-family);
+    background-color: var(--app-bg);
+    color: var(--app-text);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  html.light-theme {
+    --app-bg: #f1f5f9;
+    --app-card: #ffffff;
+    --app-card-alt: #e2e8f0;
+    --app-text: #0f172a;
+    --app-muted: #475569;
+    --app-border: rgba(15, 23, 42, 0.12);
+    --app-header-bg: rgba(248, 250, 252, 0.94);
+    --app-dock-bg: rgba(255, 255, 255, 0.96);
+    color-scheme: light;
+  }
+
+  body {
+    touch-action: manipulation;
+    overflow-x: hidden;
+    background-color: var(--app-bg);
+    color: var(--app-text);
+  }
+
+  input, button, select, textarea {
+    font-family: inherit;
+  }
+}
+
+/* Automatic clean theme adaptation for dark/light & Admin customizer colors */
+.app-shell-root {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+}
+
+html:not(.light-theme) .app-shell-root [class*="bg-[#07111a]"] {
+  background-color: var(--app-bg);
+}
+
+html:not(.light-theme) .app-shell-root [class*="bg-[#0c1a26]"] {
+  background-color: var(--app-card);
+}
+
+html.light-theme .app-shell-root [class*="bg-[#07111a]"] {
+  background-color: #f8fafc !important;
+  color: #0f172a;
+}
+
+html.light-theme .app-shell-root [class*="bg-[#0c1a26]"] {
+  background-color: #ffffff !important;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+html.light-theme .app-shell-root [class*="bg-[#112231]"] {
+  background-color: #e2e8f0 !important;
+}
+
+html.light-theme .app-shell-root [class*="text-slate-100"],
+html.light-theme .app-shell-root [class*="text-slate-200"],
+html.light-theme .app-shell-root [class*="text-white"] {
+  color: #0f172a !important;
+}
+
+html.light-theme .app-shell-root [class*="text-slate-300"] {
+  color: #334155 !important;
+}
+
+html.light-theme .app-shell-root [class*="text-slate-400"],
+html.light-theme .app-shell-root [class*="text-slate-500"] {
+  color: #64748b !important;
+}
+
+html.light-theme .app-shell-root [class*="border-white/10"],
+html.light-theme .app-shell-root [class*="border-white/15"],
+html.light-theme .app-shell-root [class*="border-white/5"] {
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html.light-theme .app-shell-root [class*="bg-white/5"],
+html.light-theme .app-shell-root [class*="bg-white/10"] {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .app-shell-root [class*="bg-amber-500"] {
+  color: #07111a !important;
+}
+
+html.light-theme .app-shell-root [class*="bg-emerald-500"] {
+  color: #07111a !important;
+}
+
+html.light-theme .app-shell-root [class*="text-amber-400"],
+html.light-theme .app-shell-root [class*="text-amber-300"] {
+  color: #b45309 !important;
+}
+
+html.light-theme .app-shell-root [class*="text-emerald-400"],
+html.light-theme .app-shell-root [class*="text-emerald-300"] {
+  color: #047857 !important;
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  line-height: 2.1;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: var(--app-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.45);
+}
+
+@keyframes splashScale {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes splashSlide {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hadiTickerScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.hadi-ticker-track {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+  animation: hadiTickerScroll 24s linear infinite;
+}
+
+.hadi-ticker-wrap:hover .hadi-ticker-track,
+.hadi-ticker-wrap:focus-within .hadi-ticker-track {
+  animation-play-state: paused;
+}
+
+/* Multi-color animated under-glow lighting for Broadcast & Categories */
+@keyframes hadiUnderGlowPulse {
+  0% {
+    transform: translateX(-6%) scale(0.97);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translateX(6%) scale(1.03);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(-6%) scale(0.97);
+    opacity: 0.68;
+  }
+}
+
+.hadi-under-glow {
+  animation: hadiUnderGlowPulse 5.2s ease-in-out infinite;
+}
+
+/* Floating Category levitation */
+@keyframes hadiFloatTile {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.hadi-float-tile {
+  animation: hadiFloatTile 3.8s ease-in-out infinite;
+}
+
+/* ============================================================================
+   ALL 9 FLOATING BROADCAST BANNER TRANSITION ANIMATIONS (~2.4s SLOW CINEMATIC)
+   ============================================================================ */
+
+/* 1. Side Swipe */
+@keyframes bcSideSwipeOut {
+  0% { transform: translateX(0) scale(1); opacity: 1; }
+  100% { transform: translateX(-104%) scale(0.95); opacity: 0.15; }
+}
+@keyframes bcSideSwipeIn {
+  0% { transform: translateX(28%) scale(0.97); opacity: 0.35; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+.bc-exit-side_swipe { animation: bcSideSwipeOut 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.bc-enter-side_swipe { animation: bcSideSwipeIn 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* 2. Realistic Center Fire Burn (Slow ignition spark -> charred orange-black flames -> embers reveal) */
+@keyframes bcCenterFireOut {
+  0% {
+    opacity: 1;
+    filter: brightness(1) saturate(1);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0%, #000 0%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 0%, #000 0%);
+  }
+  18% {
+    opacity: 1;
+    filter: brightness(1.06) contrast(1.08) sepia(0.25);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 6%, rgba(0,0,0,0.4) 11%, #000 17%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 6%, rgba(0,0,0,0.4) 11%, #000 17%);
+  }
+  50% {
+    opacity: 0.96;
+    filter: brightness(1.18) sepia(0.65) hue-rotate(-14deg) saturate(1.9) contrast(1.2);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 28%, rgba(0,0,0,0.5) 36%, #000 44%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 28%, rgba(0,0,0,0.5) 36%, #000 44%);
+  }
+  82% {
+    opacity: 0.85;
+    filter: brightness(1.3) sepia(0.88) hue-rotate(-18deg) saturate(2.2) contrast(1.25);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 60%, rgba(0,0,0,0.45) 70%, #000 78%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 60%, rgba(0,0,0,0.45) 70%, #000 78%);
+  }
+  100% {
+    opacity: 0;
+    filter: brightness(0.75) blur(3px);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 98%, #000 100%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 98%, #000 100%);
+  }
+}
+@keyframes bcFireRingExpand {
+  0% { transform: scale(0.14) rotate(0deg); opacity: 0.4; }
+  18% { transform: scale(0.45) rotate(8deg); opacity: 1; }
+  55% { transform: scale(1.15) rotate(-6deg); opacity: 1; }
+  85% { transform: scale(1.85) rotate(6deg); opacity: 0.85; }
+  100% { transform: scale(2.45) rotate(0deg); opacity: 0; }
+}
+@keyframes bcFlameFlicker {
+  0%, 100% { transform: scaleY(1) scaleX(1) translateY(0); }
+  25% { transform: scaleY(1.14) scaleX(0.94) translateY(-3px); }
+  50% { transform: scaleY(0.92) scaleX(1.06) translateY(1px); }
+  75% { transform: scaleY(1.18) scaleX(0.96) translateY(-4px); }
+}
+@keyframes bcEmberRise {
+  0% { transform: translateY(8px) scale(0.6); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(-76px) translateX(12px) scale(0.2); opacity: 0; }
+}
+@keyframes bcRevealSoft {
+  0% { opacity: 0.35; transform: scale(1.03); }
+  45% { opacity: 0.85; }
+  100% { opacity: 1; transform: scale(1); }
+}
+.bc-exit-center_fire { animation: bcCenterFireOut 2.4s cubic-bezier(0.35, 0, 0.25, 1) forwards; }
+.bc-enter-center_fire { animation: bcRevealSoft 2.4s ease-out forwards; }
+.bc-fx-fire-ring { animation: bcFireRingExpand 2.4s cubic-bezier(0.32, 0.08, 0.25, 1) forwards; }
+.bc-fx-flame-flicker { animation: bcFlameFlicker 0.38s ease-in-out infinite; transform-origin: center bottom; }
+.bc-fx-ember { animation: bcEmberRise 1.6s ease-out infinite; }
+
+/* 3. Freeze & Shatter Ice (Ice frost glaze settles -> cracks -> triangular shards fall slowly) */
+@keyframes bcFreezeFlash {
+  0% { opacity: 0; }
+  25% { opacity: 0.88; filter: brightness(1.35); }
+  45% { opacity: 0.65; }
+  100% { opacity: 0; }
+}
+@keyframes bcShardTopLeft {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  32% { transform: translate(-5px, -4px) rotate(-2deg); opacity: 1; }
+  100% { transform: translate(-48%, 118%) rotate(-26deg); opacity: 0; }
+}
+@keyframes bcShardTopRight {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  32% { transform: translate(5px, -4px) rotate(2deg); opacity: 1; }
+  100% { transform: translate(48%, 118%) rotate(24deg); opacity: 0; }
+}
+@keyframes bcShardBottomLeft {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  32% { transform: translate(-6px, 3px) rotate(-3deg); opacity: 1; }
+  100% { transform: translate(-34%, 140%) rotate(-34deg); opacity: 0; }
+}
+@keyframes bcShardBottomRight {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  32% { transform: translate(6px, 3px) rotate(3deg); opacity: 1; }
+  100% { transform: translate(36%, 140%) rotate(30deg); opacity: 0; }
+}
+.bc-fx-freeze-glaze { animation: bcFreezeFlash 2.35s ease-out forwards; }
+.bc-shard-tl { clip-path: polygon(0 0, 56% 0, 48% 52%, 0 46%); animation: bcShardTopLeft 2.35s cubic-bezier(0.32, 0, 0.72, 0.45) forwards; }
+.bc-shard-tr { clip-path: polygon(54% 0, 100% 0, 100% 50%, 47% 54%); animation: bcShardTopRight 2.35s cubic-bezier(0.32, 0, 0.72, 0.45) forwards; }
+.bc-shard-bl { clip-path: polygon(0 45%, 49% 50%, 42% 100%, 0 100%); animation: bcShardBottomLeft 2.35s cubic-bezier(0.32, 0, 0.72, 0.45) forwards; }
+.bc-shard-br { clip-path: polygon(48% 51%, 100% 48%, 100% 100%, 41% 100%); animation: bcShardBottomRight 2.35s cubic-bezier(0.32, 0, 0.72, 0.45) forwards; }
+
+/* 4. Center Rip Apart (Tears jaggedly down center and peels left & right slowly) */
+@keyframes bcRipLeftHalf {
+  0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+  30% { transform: translateX(-7%) rotate(-3deg); opacity: 1; }
+  100% { transform: translateX(-108%) translateY(26%) rotate(-18deg); opacity: 0; }
+}
+@keyframes bcRipRightHalf {
+  0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+  30% { transform: translateX(7%) rotate(3deg); opacity: 1; }
+  100% { transform: translateX(108%) translateY(26%) rotate(18deg); opacity: 0; }
+}
+.bc-rip-left { clip-path: polygon(0 0, 52% 0, 48% 22%, 53% 48%, 47% 75%, 52% 100%, 0 100%); animation: bcRipLeftHalf 2.3s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.bc-rip-right { clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 47% 75%, 53% 48%, 48% 22%); animation: bcRipRightHalf 2.3s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+
+/* 5. Paper Crumple & Drop (Slowly crinkles inward then drops) */
+@keyframes bcPaperCrumpleDrop {
+  0% { transform: scale(1) rotate(0deg); border-radius: 16px; filter: contrast(1); opacity: 1; }
+  45% { transform: scale(0.36) rotate(16deg) skewX(9deg); border-radius: 42% 58% 36% 64% / 48% 34% 66% 52%; filter: contrast(1.3) brightness(0.82); opacity: 0.96; }
+  100% { transform: scale(0.16) translateY(340%) rotate(64deg); border-radius: 50%; filter: brightness(0.55); opacity: 0; }
+}
+.bc-exit-paper_crumple { animation: bcPaperCrumpleDrop 2.35s cubic-bezier(0.38, 0, 0.72, 0.4) forwards; transform-origin: center center; }
+
+/* 6. Right-Side Paper Roll (Slow cylindrical curl sweep toward right edge) */
+@keyframes bcRightRollOut {
+  0% { clip-path: inset(0 0 0 0); transform: perspective(900px) rotateY(0deg); opacity: 1; }
+  100% { clip-path: inset(0 0 0 100%); transform: perspective(900px) rotateY(-14deg); opacity: 0.2; }
+}
+@keyframes bcRightRollCylinder {
+  0% { left: 0%; width: 22px; opacity: 0.95; }
+  85% { left: 94%; width: 28px; opacity: 0.95; }
+  100% { left: 100%; width: 10px; opacity: 0; }
+}
+.bc-exit-right_roll { animation: bcRightRollOut 2.3s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.bc-fx-roll-cylinder { animation: bcRightRollCylinder 2.3s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+
+/* 7. Lightning Strike & Realistic Flame Burn */
+@keyframes bcLightningFlash {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  15% { opacity: 0.25; }
+  22% { opacity: 1; }
+  45% { opacity: 0.65; }
+  100% { opacity: 0; }
+}
+@keyframes bcLightningBurnOut {
+  0% { opacity: 1; filter: brightness(1); clip-path: inset(0 0 0 0); }
+  18% { opacity: 1; filter: brightness(1.75) contrast(1.35); }
+  52% { opacity: 0.92; filter: sepia(0.95) saturate(2.4) hue-rotate(-14deg) brightness(0.95); clip-path: inset(8% 6% 8% 6%); }
+  82% { opacity: 0.68; filter: sepia(1) saturate(2.8) hue-rotate(-18deg) brightness(0.75); clip-path: inset(28% 24% 28% 24%); }
+  100% { opacity: 0; filter: brightness(0.2) blur(6px); clip-path: inset(50% 48% 50% 48%); }
+}
+.bc-exit-lightning_burn { animation: bcLightningBurnOut 2.4s ease-out forwards; }
+.bc-fx-lightning-bolt { animation: bcLightningFlash 2.4s ease-out forwards; }
+
+/* 8. Venetian Blinds Slice */
+@keyframes bcBlindSlat {
+  0% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(0); opacity: 0; }
+}
+.bc-blind-slat {
+  transform-origin: top center;
+  animation: bcBlindSlat 1.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* 9. Pixel Dissolve / Vanish */
+@keyframes bcPixelVanish {
+  0% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(0.84); opacity: 0.7; }
+  100% { transform: scale(0); opacity: 0; }
+}
+.bc-pixel-cell {
+  animation: bcPixelVanish 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
