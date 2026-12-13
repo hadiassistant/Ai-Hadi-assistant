@@ -1,0 +1,186 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (request.auth.token.email == 'mdabhadi2@gmail.com' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll(['adsterra', 'broadcast', 'enabledTools', 'supportConfig', 'paymentMethods', 'brandLogo', 'updatedAt']) &&
+        data.keys().hasOnly(['adsterra', 'broadcast', 'enabledTools', 'supportConfig', 'paymentMethods', 'brandLogo', 'siteConfig', 'hijriOffsetDays', 'storageSummary', 'updatedAt']) &&
+        data.adsterra is map &&
+        data.broadcast is map &&
+        data.enabledTools is map &&
+        data.supportConfig is map &&
+        data.paymentMethods is list &&
+        data.paymentMethods.size() <= 25 &&
+        data.brandLogo is map &&
+        (!('siteConfig' in data) || data.siteConfig is map) &&
+        (!('hijriOffsetDays' in data) || (data.hijriOffsetDays is number && data.hijriOffsetDays >= -5 && data.hijriOffsetDays <= 5)) &&
+        (!('storageSummary' in data) || data.storageSummary is map) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogItem(data) {
+      return data.keys().hasAll(['id', 'collectionType', 'enabled', 'payload', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'collectionType', 'enabled', 'payload', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.collectionType in ['drama', 'docs', 'servicePlans', 'aiPrompts', 'photoEdits', 'shopping', 'books', 'notifications'] &&
+        data.enabled is bool &&
+        data.payload is map &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDeviceUser(data) {
+      return data.keys().hasAll(['uid', 'blocked', 'createdAt', 'lastActiveAt']) &&
+        data.keys().hasOnly(['uid', 'blocked', 'createdAt', 'lastActiveAt']) &&
+        data.uid is string &&
+        data.uid.size() == 11 &&
+        data.uid.matches('^HA-[A-Z0-9]{8}$') &&
+        data.blocked is bool &&
+        data.createdAt is timestamp &&
+        data.lastActiveAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['id', 'deviceUid', 'planId', 'planName', 'tool', 'paymentMethod', 'trxId', 'senderNumber', 'amount', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'deviceUid', 'planId', 'planName', 'tool', 'paymentMethod', 'trxId', 'senderNumber', 'screenshotDataUrl', 'amount', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.deviceUid is string &&
+        data.deviceUid.matches('^HA-[A-Z0-9]{8}$') &&
+        data.planId is string && data.planId.size() <= 128 &&
+        data.planName is string && data.planName.size() <= 200 &&
+        data.tool in ['premium', 'vpn', 'proxy', 'docs'] &&
+        data.paymentMethod is string && data.paymentMethod.size() <= 64 &&
+        data.trxId is string && data.trxId.size() >= 2 && data.trxId.size() <= 128 &&
+        data.senderNumber is string && data.senderNumber.size() >= 3 && data.senderNumber.size() <= 64 &&
+        (!('screenshotDataUrl' in data) || (data.screenshotDataUrl is string && data.screenshotDataUrl.size() <= 400000)) &&
+        data.amount is number && data.amount >= 0 &&
+        data.status in ['pending', 'verified'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidOrderStatus(data) {
+      return data.keys().hasAll(['id', 'deviceUid', 'status', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'deviceUid', 'status', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.deviceUid is string &&
+        data.deviceUid.matches('^HA-[A-Z0-9]{8}$') &&
+        data.status in ['pending', 'verified'] &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminStorage(data) {
+      return data.keys().hasAll(['id', 'kind', 'payload', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'kind', 'payload', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.kind in ['gdrive', 'r2'] &&
+        data.payload is map &&
+        data.updatedAt is timestamp;
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /app_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(configId) && isValidAppConfig(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(configId) && isValidAppConfig(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    match /catalog/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.enabled == true || isAdmin();
+      allow create: if isAdmin() && isValidId(itemId) && isValidCatalogItem(incoming()) && incoming().id == itemId && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId) && isValidCatalogItem(incoming()) && incoming().id == existing().id && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /device_users/{deviceUid} {
+      allow get: if isValidId(deviceUid) && deviceUid.matches('^HA-[A-Z0-9]{8}$');
+      allow list: if isAdmin();
+      allow create: if isValidId(deviceUid) &&
+        isValidDeviceUser(incoming()) &&
+        incoming().uid == deviceUid &&
+        incoming().blocked == false &&
+        incoming().createdAt == request.time &&
+        incoming().lastActiveAt == request.time;
+      allow update: if isValidId(deviceUid) &&
+        isValidDeviceUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().lastActiveAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['blocked', 'lastActiveAt'])) ||
+          (incoming().blocked == existing().blocked && incoming().diff(existing()).affectedKeys().hasOnly(['lastActiveAt']))
+        );
+      allow delete: if isAdmin() && isValidId(deviceUid);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().id == orderId &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().deviceUid == existing().deviceUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /order_status/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(orderId) && isValidOrderStatus(incoming()) && incoming().id == orderId && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(orderId) && isValidOrderStatus(incoming()) && incoming().id == existing().id && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /admin_storage/{accountId} {
+      allow get: if isAdmin() && isValidId(accountId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(accountId) && isValidAdminStorage(incoming()) && incoming().id == accountId && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(accountId) && isValidAdminStorage(incoming()) && incoming().id == existing().id && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(accountId);
+    }
+  }
+}
