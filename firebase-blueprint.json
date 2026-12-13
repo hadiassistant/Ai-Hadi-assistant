@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application configuration synced across all devices",
+      "type": "object",
+      "properties": {
+        "adsterra": { "type": "object" },
+        "broadcast": { "type": "object" },
+        "enabledTools": { "type": "object" },
+        "supportConfig": { "type": "object" },
+        "paymentMethods": { "type": "array" },
+        "brandLogo": { "type": "object" },
+        "siteConfig": { "type": "object" },
+        "hijriOffsetDays": { "type": "number" },
+        "storageSummary": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adsterra", "broadcast", "enabledTools", "supportConfig", "paymentMethods", "brandLogo", "updatedAt"]
+    },
+    "CatalogItem": {
+      "title": "CatalogItem",
+      "description": "Shared content item (drama, doc, plan, prompt, photoEdit, shopping, book, notification)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collectionType": { "type": "string", "enum": ["drama", "docs", "servicePlans", "aiPrompts", "photoEdits", "shopping", "books", "notifications"] },
+        "enabled": { "type": "boolean" },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "collectionType", "enabled", "payload", "updatedAt"]
+    },
+    "DeviceUser": {
+      "title": "DeviceUser",
+      "description": "Registered device UID and block state (contains no PII)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 32, "pattern": "^HA-[A-Z0-9]{8}$" },
+        "blocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastActiveAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "blocked", "createdAt", "lastActiveAt"]
+    },
+    "ServiceOrder": {
+      "title": "ServiceOrder",
+      "description": "Customer TrxID order with optional screenshot",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceUid": { "type": "string", "maxLength": 32, "pattern": "^HA-[A-Z0-9]{8}$" },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "maxLength": 200 },
+        "tool": { "type": "string", "enum": ["premium", "vpn", "proxy", "docs"] },
+        "paymentMethod": { "type": "string", "maxLength": 64 },
+        "trxId": { "type": "string", "maxLength": 128 },
+        "senderNumber": { "type": "string", "maxLength": 64 },
+        "screenshotDataUrl": { "type": "string", "maxLength": 350000 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "verified"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "deviceUid", "planId", "planName", "tool", "trxId", "senderNumber", "amount", "status", "createdAt"]
+    },
+    "AdminStorageAccount": {
+      "title": "AdminStorageAccount",
+      "description": "Admin-only persisted storage configuration (multiple Google Drive accounts & multiple Cloudflare R2 buckets with ON/OFF state)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["gdrive", "r2"] },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kind", "payload", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global synced configuration document (global)"
+    },
+    "/catalog/{itemId}": {
+      "schema": { "$ref": "#/entities/CatalogItem" },
+      "description": "Shared catalog items synced across all user devices"
+    },
+    "/device_users/{deviceUid}": {
+      "schema": { "$ref": "#/entities/DeviceUser" },
+      "description": "Device UID registry for Admin block/unblock control"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/ServiceOrder" },
+      "description": "Customer service & document orders (PII restricted to Admin reads)"
+    },
+    "/admin_storage/{accountId}": {
+      "schema": { "$ref": "#/entities/AdminStorageAccount" },
+      "description": "Admin-only storage connections (multiple Google Drive accounts & Cloudflare R2 buckets)"
+    }
+  }
+}
