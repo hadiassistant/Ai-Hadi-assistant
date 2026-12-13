@@ -14,7 +14,7 @@ const rootDir = import.meta.dirname;
 
 export default defineConfig(() => {
   return {
-    root: rootDir,
+   // root: rootDir,/
     publicDir: path.resolve(rootDir, 'public'),
     plugins: [
       react(),
